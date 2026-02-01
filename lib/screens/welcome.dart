@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:healthconnect/screens/already_signed_up.dart';
 import 'forgot_password_page.dart';
+
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
@@ -92,8 +93,6 @@ class WelcomePage extends StatelessWidget {
                       ),
                     ),
                   ),
-
- 
 
                   const SizedBox(height: 40),
 

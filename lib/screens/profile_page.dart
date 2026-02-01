@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'welcome.dart';
+import 'already_signed_up.dart';
 import 'edit_profile_page.dart';
+import 'home_page.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -9,31 +12,46 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  String fullName = "Full Name";
-  String mobile = "Mobile Number";
-  String email = "Email ID";
-  String degree = "Degree";
-  String experience = "Experience";
+File? profileImage;
+final ImagePicker _picker = ImagePicker();
 
-  Widget profileField(String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Container(
-        height: 48,
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.centerLeft,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade300,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 15),
-        ),
+class _ProfilePageState extends State<ProfilePage> {
+  // DISPLAY DATA
+  String fullName = "Dr.Jadhav";
+  String mobile = "9876543210";
+  String email = "doctor@email.com";
+
+  String timeSlot = "10:00 AM - 2:00 PM";
+  List<String> workingDays = ["Mon", "Tue", "Thu"];
+
+  List<Map<String, String>> services = [
+    {"name": "General Checkup", "charge": "300"},
+    {"name": "Home Visit", "charge": "600"},
+  ];
+
+  Widget greyBox(String text) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(8),
       ),
+      child: Text(text, style: const TextStyle(fontSize: 15)),
     );
+  }
+
+  Future<void> pickImage() async {
+    final XFile? pickedFile = await _picker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (pickedFile != null) {
+      setState(() {
+        profileImage = File(pickedFile.path);
+      });
+    }
   }
 
   @override
@@ -42,10 +60,9 @@ class _ProfilePageState extends State<ProfilePage> {
       backgroundColor: const Color(0xffFFF7FA),
       body: Column(
         children: [
-          // 🔵 HEADER WITH BACK BUTTON
+          // 🔵 HEADER
           Container(
             height: 90,
-            width: double.infinity,
             decoration: const BoxDecoration(
               color: Color(0xff2196F3),
               borderRadius: BorderRadius.only(
@@ -54,17 +71,18 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.only(top: 30, left: 8),
+              padding: const EdgeInsets.only(top: 30),
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back,
-                      color: Colors.white,
-                    ),
-                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const HomePage()),
+                      );
+                    },
                   ),
-                  const SizedBox(width: 8),
                   const Text(
                     "Profile",
                     style: TextStyle(
@@ -82,19 +100,29 @@ class _ProfilePageState extends State<ProfilePage> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 20),
 
-                  // 🔘 PROFILE IMAGE
+                  // 👤 PROFILE IMAGE
                   Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 55,
                         backgroundColor: Colors.grey,
+                        backgroundImage: profileImage != null
+                            ? FileImage(profileImage!)
+                            : null,
+                        child: profileImage == null
+                            ? const Icon(
+                                Icons.person,
+                                size: 50,
+                                color: Colors.white,
+                              )
+                            : null,
                       ),
-                      Positioned(
-                        bottom: 4,
-                        right: 4,
+
+                      GestureDetector(
+                        onTap: pickImage,
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
@@ -111,47 +139,61 @@ class _ProfilePageState extends State<ProfilePage> {
                     ],
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 25),
 
-                  // 🔹 BASIC INFO TITLE + EDIT ICON
+                  // 🧾 BASIC INFO (DISPLAY ONLY)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 16, top: 10),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Basic Information",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  greyBox(fullName),
+                  greyBox(mobile),
+                  greyBox(email),
+
+                  const SizedBox(height: 25),
+
+                  // ⏰ AVAILABILITY
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          "Basic Information",
+                          "Availability",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
-                            Icons.edit,
-                            color: Colors.blue,
-                          ),
+                          icon: const Icon(Icons.edit, color: Colors.blue),
                           onPressed: () async {
                             final result = await Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => EditProfilePage(
-                                  fullName: fullName,
-                                  mobile: mobile,
-                                  email: email,
-                                  degree: degree,
-                                  experience: experience,
+                                  timeSlot: timeSlot,
+                                  workingDays: workingDays,
+                                  services: services,
                                 ),
                               ),
                             );
 
                             if (result != null) {
                               setState(() {
-                                fullName = result["fullName"];
-                                mobile = result["mobile"];
-                                email = result["email"];
-                                degree = result["degree"];
-                                experience = result["experience"];
+                                timeSlot = result["timeSlot"];
+                                workingDays = result["workingDays"];
+                                services = result["services"];
                               });
                             }
                           },
@@ -160,55 +202,53 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
 
-                  // ✅ DISPLAY DATA
-                  profileField(fullName),
-                  profileField(mobile),
-                  profileField(email),
+                  greyBox("Time: $timeSlot"),
+                  greyBox("Days: ${workingDays.join(', ')}"),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 25),
 
-                  const Text(
-                    "Education & Qualification",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                  // 🛠 SERVICES
+                  const Padding(
+                    padding: EdgeInsets.only(left: 16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Services",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 10),
+                  ...services.map(
+                    (s) => greyBox("${s["name"]}      ₹${s["charge"]}"),
+                  ),
 
-                  profileField(degree),
-                  profileField(experience),
+                  const SizedBox(height: 35),
 
-                  const SizedBox(height: 40),
-
-                  // 🔴 LOGOUT BUTTON
+                  // 🔴 LOGOUT
                   SizedBox(
                     width: 180,
                     height: 45,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            const Color.fromARGB(255, 71, 145, 223),
+                        backgroundColor: Colors.blue,
                       ),
                       onPressed: () {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const WelcomePage(),
+                            builder: (_) => const AlreadySignedUpPage(),
                           ),
                           (route) => false,
                         );
                       },
-                     child: const Text(
-  "Logout",
-  style: TextStyle(
-    fontSize: 16,
-    color: Colors.white,
-    fontWeight: FontWeight.w600,
-  ),
-),
-
+                      child: const Text(
+                        "Logout",
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ),
                   ),
 
